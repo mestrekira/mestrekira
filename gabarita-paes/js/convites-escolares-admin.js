@@ -55,7 +55,12 @@
   }
   clearSession();notice('Sessão administrativa encerrada.');
  }));
- $('download').addEventListener('click',()=>{const escape=v=>'"'+v.replace(/"/g,'""')+'"';const csv='\ufeffemail,link\r\n'+links.map(v=>[v.email,v.url].map(escape).join(',')).join('\r\n');const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='convites-gabarita-paes.csv';a.click();URL.revokeObjectURL(url);});
+ $('download').addEventListener('click',()=>{
+  // Aspas CSV não impedem que uma planilha execute uma fórmula na célula.
+  const escape=value=>{let v=String(value??'');if(/^[\u0000-\u0020]*[=+\-@]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"';};
+  const csv='\ufeffemail,link\r\n'+links.map(v=>[v.email,v.url].map(escape).join(',')).join('\r\n');
+  const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='convites-gabarita-paes.csv';a.click();URL.revokeObjectURL(url);
+ });
  // Leitura de CSV com campos entre aspas, quebras de linha e delimitador vírgula/ponto e vírgula.
  $('csv').addEventListener('change',()=>run(async()=>{
  const file=$('csv').files[0];if(!file)return;if(file.size>1000000)throw Error('Use um CSV com até 1 MB.');
