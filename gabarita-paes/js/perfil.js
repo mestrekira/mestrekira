@@ -320,8 +320,8 @@ function setupDeleteAccountListener() {
       const result=await window.api.request('/users/me',{method:'DELETE',body:JSON.stringify({password})});
       if(!result)return;
       // Encerra apenas esta sessão, preservando outros dados do navegador.
-      localStorage.removeItem('token');localStorage.removeItem('user');localStorage.removeItem('foreignLanguage');
-      window.location.replace('login.html');
+      localStorage.removeItem('foreignLanguage');
+      window.api.clearSession();
     }catch(error){notice(error.message || 'Não foi possível excluir a conta.');}
     finally {busy=false;button.disabled=false;profileNode('delete-cancel').disabled=false;profileNode('delete-password').value='';}
   });

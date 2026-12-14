@@ -23,7 +23,7 @@ document.addEventListener('DOMContentLoaded', () => {
     btnSubmit.innerText = 'Entrando...';
 
     try {
-      const res = await window.api.post('/auth/login', { email, password });
+      const res = await window.api.browserLogin(email, password);
 
       // Se o servidor avisar que a senha/usuário são inválidos ou se ok for false
       if (res?.ok === false || res?.error) {
@@ -34,25 +34,14 @@ document.addEventListener('DOMContentLoaded', () => {
         throw new Error(res.error || res.message || 'Usuário ou senha inválidos.');
       }
 
-      // Captura o token retornado
-      const token =
-        res?.token ||
-        res?.accessToken ||
-        res?.access_token ||
-        res?.jwt ||
-        res?.data?.token ||
-        res?.data?.accessToken;
-
-      if (token) {
-        window.api.setToken(token);
-
+      if (res?.ok && res?.user?.id) {
         if (res?.user) {
           localStorage.setItem('user', JSON.stringify(res.user));
         }
 
         window.location.href = 'index.html';
       } else {
-        throw new Error('Não foi possível identificar o token de acesso na resposta.');
+        throw new Error('Não foi possível confirmar a sessão de acesso.');
       }
     } catch (err) {
       alertBox.style.display = 'block';
