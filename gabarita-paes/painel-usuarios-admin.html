@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+  <title>Usuários — Administração | Gabarita PAES</title><link rel="icon" href="../logo1.png">
+  <link rel="stylesheet" href="css/gabarita.css"><link rel="stylesheet" href="css/gabarita-identidade.css?v=20260930-01">
+  <style>
+    main{max-width:1050px} .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+    .stat,.person{border:1px solid #cbd5e1;border-radius:10px;padding:1rem;background:#fff}
+    .stat strong{font-size:1.6rem;display:block}.person{margin-top:1rem;overflow-wrap:anywhere}
+    label{display:block;margin:.7rem 0}input:not([type=checkbox]),select{font:inherit;max-width:100%;padding:.6rem;border:1px solid #94a3b8;border-radius:8px}
+    button{margin:.3rem .3rem .3rem 0}.notice{padding:12px;border-radius:8px;background:#eff6ff} .danger{background:#991b1b;color:#fff}
+    .muted{color:#475569} .actions{display:flex;gap:.5rem;flex-wrap:wrap}[hidden]{display:none!important}
+    dialog{max-width:560px;border:1px solid #94a3b8;border-radius:12px;padding:1.5rem}dialog::backdrop{background:#0009}
+  </style>
+</head>
+<body class="gabarita-theme">
+<header class="header"><a href="index.html" class="brand"><strong>Gabarita PAES</strong></a></header>
+<main class="container"><section class="card">
+  <h1>Painel de usuários</h1><p>Área administrativa do Gabarita PAES.</p>
+  <p id="notice" class="notice" role="status" aria-live="polite">Entre com suas credenciais administrativas.</p>
+  <form id="login"><label>E-mail administrativo <input id="email" type="email" autocomplete="username" required></label>
+    <label>Senha administrativa <input id="password" type="password" autocomplete="current-password" required></label>
+    <label>Código do aplicativo autenticador <input id="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required></label>
+    <button class="btn" type="submit">Entrar</button></form>
+  <div id="panel" hidden>
+    <div class="actions"><a href="convites-escolares-admin.html">Gerenciar convites</a><button id="logout" class="btn btn-secondary" type="button">Sair</button></div>
+    <div class="stats">
+      <div class="stat"><strong id="total">—</strong>Usuários cadastrados</div>
+      <div class="stat"><strong id="active">—</strong>Com atividade nos últimos 30 dias</div>
+      <div class="stat"><strong id="possible">—</strong>Possíveis inativos há 6 meses</div>
+      <div class="stat"><strong id="inactive">—</strong>Inativos com acompanhamento suficiente</div>
+      <div class="stat"><strong id="unrecorded">—</strong>Sem acesso registrado</div>
+    </div>
+    <p class="muted" id="tracking"></p>
+    <p class="muted">A atividade considera acessos autenticados registrados. A contagem de possíveis inativos é uma estimativa: a ausência de registro antigo não prova inatividade. Contas sem acompanhamento suficiente não são liberadas para limpeza. Assinaturas e outros acessos vigentes são protegidos.</p>
+    <label>Exibir <select id="filter"><option value="possible">Possíveis inativos há 6 meses</option><option value="inactive">Inativos com acompanhamento suficiente</option><option value="active">Ativos nos últimos 30 dias</option><option value="notices">Com aviso registrado</option><option value="all">Todos os usuários</option></select></label>
+    <button id="refresh" class="btn btn-secondary" type="button">Atualizar</button>
+    <div id="users"></div><div class="actions"><button id="previous" class="btn btn-secondary" type="button">Anterior</button><span id="page"></span><button id="next" class="btn btn-secondary" type="button">Próxima</button></div>
+  </div>
+</section></main>
+<dialog id="delete-dialog"><form id="delete-form">
+  <h2>Confirmar exclusão de conta</h2><p id="delete-person"></p>
+  <p>Esta ação apaga a conta, as atividades e os registros financeiros vinculados a ela. A plataforma conferirá novamente o acesso e a assinatura antes de excluir.</p>
+  <label><input id="delivery" type="checkbox" required> Conferi no Resend que o aviso foi entregue há pelo menos 14 dias.</label>
+  <label>Digite EXCLUIR <input id="confirmation" autocomplete="off" required></label>
+  <label>Novo código do autenticador <input id="delete-code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required></label>
+  <div class="actions"><button class="btn danger" type="submit">Excluir conta</button><button id="cancel-delete" class="btn btn-secondary" type="button">Cancelar</button></div>
+</form></dialog>
+<script src="js/api.js?v=202612-sessao-segura-01"></script><script src="js/painel-usuarios-admin.js?v=202612-admin-01"></script>
+</body></html>
