@@ -3,7 +3,7 @@
  const notice=text=>$('notice').textContent=text;
  function clearSession(){
   token=null;links=[];clearTimeout(idleTimer);idleTimer=null;
-  $('links').replaceChildren();$('participants').replaceChildren();$('emails').value='';$('csv').value='';$('admin-password').value='';$('campaign').textContent='';
+  $('links').replaceChildren();$('participants').replaceChildren();$('emails').value='';$('csv').value='';$('admin-password').value='';$('admin-code').value='';$('campaign').textContent='';
   $('download').hidden=true;$('admin-panel').hidden=true;$('admin-login').hidden=false;
  }
  function armInactivity(){
@@ -23,7 +23,7 @@
   if(!item.acceptedAt){const button=document.createElement('button');button.type='button';button.className='btn btn-secondary';button.textContent='Gerar novo link';button.addEventListener('click',()=>run(async()=>{if(button.dataset.confirm!=='true'){button.dataset.confirm='true';button.textContent='Confirmar substituição do link anterior';return;}const result=await request(`/school-invites/admin/${encodeURIComponent(item.id)}/reissue`,{});showLinks([result]);notice('Novo link gerado. Guarde-o antes de sair.');}));row.append(button);}const send=document.createElement('button');send.type='button';send.className='btn';send.textContent='Enviar convite por e-mail';send.addEventListener('click',()=>run(async()=>{const result=await request(`/school-invites/admin/${encodeURIComponent(item.id)}/send`,{});showLinks([result]);notice(result.message);await refresh();}));row.append(send);$('participants').append(row);}
  }
  $('admin-login').addEventListener('submit',event=>{event.preventDefault();run(async()=>{
- const data=await request('/admin/auth/login',{email:$('admin-email').value,password:$('admin-password').value});$('admin-password').value='';token=data.token;armInactivity();
+ const credentials={email:$('admin-email').value,password:$('admin-password').value,code:$('admin-code').value};$('admin-password').value='';$('admin-code').value='';const data=await request('/admin/auth/login',credentials);token=data.token;armInactivity();
  $('admin-login').hidden=true;$('admin-panel').hidden=false;notice('Administração conectada. Revise os destinatários antes de reservar e enviar os convites.');await refresh();
  });});
  $('import').addEventListener('click',()=>run(async()=>{

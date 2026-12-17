@@ -8,8 +8,8 @@
  function buttons(){for(const button of document.querySelectorAll('button'))button.disabled=busy; $('record').disabled=busy||!preview||!$('acknowledge').checked;}
  function reset(){token=null;clear();$('charges').replaceChildren();$('admin-panel').hidden=true;$('login').hidden=false;}
  async function request(path,body){
-  const response=await fetch('https://mestrekira-api.onrender.com'+path,{method:body===undefined?'GET':'POST',cache:'no-store',headers:{'Content-Type':'application/json',...(token?{Authorization:`Bearer ${token}`}:{})},...(body===undefined?{}:{body:JSON.stringify(body)}),signal:AbortSignal.timeout(15000),redirect:'error'});
-  if(response.status===401){reset();throw Error('Sessão administrativa inválida ou expirada. Entre novamente.');}
+  const response=await fetch(window.api.BASE_URL+path,{method:body===undefined?'GET':'POST',cache:'no-store',headers:{'Content-Type':'application/json',...(token?{Authorization:`Bearer ${token}`}:{})},...(body===undefined?{}:{body:JSON.stringify(body)}),signal:AbortSignal.timeout(15000),redirect:'error'});
+  if(response.status===401 && path!=='/admin/auth/login'){reset();throw Error('Sessão administrativa inválida ou expirada. Entre novamente.');}
   let data;try{data=await response.json();}catch{throw Error('Resposta inválida. Consulte novamente antes de repetir uma operação.');}
   if(!response.ok)throw Error(typeof data.message==='string'?data.message:'Não foi possível concluir a operação.');return data;
  }
@@ -33,7 +33,7 @@
   }
   say(result.charges.length?`${result.charges.length} pedidos exibidos (limite de 100 mais recentes).`:'Nenhum pedido encontrado.');
  }
- $('login').addEventListener('submit',event=>{event.preventDefault();run(async()=>{const result=await request('/admin/auth/login',{email:$('email').value.trim(),password:$('password').value});$('password').value='';if(typeof result.token!=='string'||!result.token)throw Error('Sessão administrativa não retornada.');token=result.token;$('login').hidden=true;$('admin-panel').hidden=false;say('Administração conectada. Consulte uma conta para começar.');});});
+ $('login').addEventListener('submit',event=>{event.preventDefault();run(async()=>{const credentials={email:$('email').value.trim(),password:$('password').value,code:$('admin-code').value};$('password').value='';$('admin-code').value='';const result=await request('/admin/auth/login',credentials);if(typeof result.token!=='string'||!result.token)throw Error('Sessão administrativa não retornada.');token=result.token;$('login').hidden=true;$('admin-panel').hidden=false;say('Administração conectada. Consulte uma conta para começar.');});});
  $('lookup').addEventListener('submit',event=>{event.preventDefault();run(list);});
  $('acknowledge').addEventListener('change',buttons);
  $('cancel').addEventListener('click',()=>{clear();say('Prévia cancelada. Nenhuma alteração realizada.');});
